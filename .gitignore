@@ -6,6 +6,9 @@ node_modules/
 .next/
 .env
 *.sqlite3
+*.db
+*.egg-info/
 infra/postgres/
 data/traces/*.jsonl
 data/traces/*.parquet
+*Comprehensive_Guide*.pdf
