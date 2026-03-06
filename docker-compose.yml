@@ -1,0 +1,39 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: attention_atlas
+      POSTGRES_PASSWORD: attention_atlas
+      POSTGRES_DB: attention_atlas
+    ports:
+      - '5432:5432'
+    volumes:
+      - ./infra/postgres:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      ATTN_DATABASE_URL: postgresql+asyncpg://attention_atlas:attention_atlas@postgres:5432/attention_atlas
+      ATTN_TRACE_DIR: /app/data/traces
+    ports:
+      - '8000:8000'
+    volumes:
+      - ./data/traces:/app/data/traces
+    depends_on:
+      - postgres
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE: http://localhost:8000/v1
+      NEXT_PUBLIC_WS_BASE: ws://localhost:8000/v1
+    ports:
+      - '3000:3000'
+    depends_on:
+      - api
